@@ -1,0 +1,25 @@
+name: Update skyline
+
+on:
+  schedule:
+    - cron: '30 20 * * *' # every day at 2:00 AM in India
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - run: node scripts/skyline.mjs ${{ github.repository_owner }} skyline.svg
+      - name: Save the new picture
+        run: |
+          git add skyline.svg
+          git diff --cached --quiet && exit 0
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "chore: update skyline"
+          git push
