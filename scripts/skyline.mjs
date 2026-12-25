@@ -10,8 +10,9 @@ const WIDTH = 900;
 const HEIGHT = 280;
 const GROUND = 230;
 const MARGIN = 26;
+const COLUMNS = 2;
 const FLOOR = 7;
-const MAX_FLOORS = 22;
+const MAX_HEIGHT = 154;
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
 // The same activity always gives the same picture
@@ -50,6 +51,10 @@ function draw(weeks) {
   const total = weeks.reduce((sum, week) => sum + week.count, 0);
   const slot = (WIDTH - MARGIN * 2) / weeks.length;
   const busiest = Math.max(...weeks.map((week) => week.count));
+  // Every building shares one floor height, so a busier week is never a shorter building.
+  // Floors get thinner when the busiest week would not fit.
+  const floorHeight = Math.min(FLOOR, MAX_HEIGHT / Math.max(1, Math.ceil(busiest / COLUMNS)));
+  const windowHeight = floorHeight * 0.57;
   const svg = [];
   const labels = [];
 
@@ -90,27 +95,26 @@ function draw(weeks) {
       return;
     }
 
-    const columns = Math.max(2, Math.ceil(count / MAX_FLOORS));
-    const floors = Math.ceil(count / columns);
-    const height = floors * FLOOR + 5;
+    const floors = Math.ceil(count / COLUMNS);
+    const height = floors * floorHeight + 5;
     const top = GROUND - height;
     const isBusiest = count === busiest;
     const windows = [];
     const gap = 2;
-    const windowWidth = Math.min(4, (width - gap * (columns + 1)) / columns);
-    const left = x + (width - (columns * windowWidth + (columns - 1) * gap)) / 2;
+    const windowWidth = Math.min(4, (width - gap * (COLUMNS + 1)) / COLUMNS);
+    const left = x + (width - (COLUMNS * windowWidth + (COLUMNS - 1) * gap)) / 2;
     for (let n = 0; n < count; n++) {
-      const wx = left + (n % columns) * (windowWidth + gap);
-      const wy = GROUND - 5 - Math.floor(n / columns) * FLOOR - 1;
+      const wx = left + (n % COLUMNS) * (windowWidth + gap);
+      const wy = GROUND - 2 - windowHeight - Math.floor(n / COLUMNS) * floorHeight;
       const flicker = random() < 0.12 ? ` class="flicker" style="animation-delay:${(random() * 7).toFixed(1)}s"` : '';
-      windows.push(`<rect x="${wx.toFixed(1)}" y="${wy}" width="${windowWidth.toFixed(1)}" height="4" fill="${pick(['#ffd66b', '#ffe49a', '#ffc247'])}"${flicker}/>`);
+      windows.push(`<rect x="${wx.toFixed(1)}" y="${wy.toFixed(1)}" width="${windowWidth.toFixed(1)}" height="${windowHeight.toFixed(1)}" fill="${pick(['#ffd66b', '#ffe49a', '#ffc247'])}"${flicker}/>`);
     }
     svg.push(
       `<g class="rise" style="animation-delay:${(index * 0.025).toFixed(2)}s">`,
       `<title>Week of ${start}: ${count} contribution${count === 1 ? '' : 's'}</title>`,
-      `<rect x="${x.toFixed(1)}" y="${top}" width="${width.toFixed(1)}" height="${height}" fill="${pick(['#33407a', '#3a4888', '#2d3970'])}"/>`,
+      `<rect x="${x.toFixed(1)}" y="${top.toFixed(1)}" width="${width.toFixed(1)}" height="${height.toFixed(1)}" fill="${pick(['#33407a', '#3a4888', '#2d3970'])}"/>`,
       ...windows,
-      isBusiest ? `<path d="M${(x + width / 2).toFixed(1)} ${top}v-14" stroke="#8a96c8" stroke-width="1.5"/><circle cx="${(x + width / 2).toFixed(1)}" cy="${top - 15}" r="2.5" fill="#ff5a5f" class="twinkle"/>` : '',
+      isBusiest ? `<path d="M${(x + width / 2).toFixed(1)} ${top.toFixed(1)}v-14" stroke="#8a96c8" stroke-width="1.5"/><circle cx="${(x + width / 2).toFixed(1)}" cy="${(top - 15).toFixed(1)}" r="2.5" fill="#ff5a5f" class="twinkle"/>` : '',
       '</g>',
     );
   });
