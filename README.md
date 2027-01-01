@@ -3,7 +3,7 @@
 # Harsh Shrivastava
 
 **Full-stack developer from Bhopal, India**<br>
-[LinkedIn](https://www.linkedin.com/in/harsh-shrivastava-a54951335) · [X](https://x.com/Harsh_56_)<br>
+[Portfolio](https://harsh-shrivastava-dev.vercel.app) · [LinkedIn](https://www.linkedin.com/in/harsh-shrivastava-a54951335) · [X](https://x.com/Harsh_56_)<br>
 💼 Open to full-stack internships
 
 </div>
